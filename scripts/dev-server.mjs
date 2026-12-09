@@ -4,10 +4,11 @@
  */
 
 // Starts a throwaway Nextcloud with this checkout mounted, plus Collabora.
-// Used for local browser testing and as the target of the Cypress e2e tests.
+// Used for local browser testing and as the target of the Cypress and Playwright e2e tests.
 //
 //   node scripts/dev-server.mjs start   (BRANCH=master by default)
 //   node scripts/dev-server.mjs stop
+//   node scripts/dev-server.mjs serve   (Playwright's web server, see playwright.config.ts)
 
 import { configureNextcloud, runExec, runOcc, startNextcloud, stopNextcloud, waitOnNextcloud } from '@nextcloud/e2e-test-server/docker'
 import { execFileSync } from 'node:child_process'
@@ -46,14 +47,18 @@ function startCollabora() {
 	].flat())
 }
 
+async function isReachable(url) {
+	try {
+		return (await fetch(url)).ok
+	} catch {
+		return false
+	}
+}
+
 async function waitOnCollabora() {
 	for (let attempt = 0; attempt < 60; attempt++) {
-		try {
-			if ((await fetch(`${collaboraUrl}/hosting/discovery`)).ok) {
-				return
-			}
-		} catch {
-			// Collabora is not accepting connections yet, retry below
+		if (await isReachable(`${collaboraUrl}/hosting/discovery`)) {
+			return
 		}
 		await new Promise((resolve) => setTimeout(resolve, 1000))
 	}
@@ -95,12 +100,36 @@ async function stop() {
 	await stopNextcloud()
 }
 
+// Keeps running until Playwright sends SIGTERM. Only tears down what it started itself,
+// so a stack from `start` survives the test run.
+async function serve() {
+	const alreadyRunning = await isReachable(`${nextcloudUrl}/status.php`)
+		&& await isReachable(`${collaboraUrl}/hosting/discovery`)
+	if (!alreadyRunning) {
+		await start()
+	}
+
+	const shutdown = async () => {
+		if (!alreadyRunning) {
+			await stop()
+		}
+		process.exit(0)
+	}
+	process.on('SIGTERM', shutdown)
+	process.on('SIGINT', shutdown)
+
+	console.log('Nextcloud and Collabora are ready for Playwright')
+	setInterval(() => {}, 60_000)
+}
+
 const command = process.argv[2]
 if (command === 'start') {
 	await start()
 } else if (command === 'stop') {
 	await stop()
+} else if (command === 'serve') {
+	await serve()
 } else {
-	console.error('Usage: node scripts/dev-server.mjs start|stop')
+	console.error('Usage: node scripts/dev-server.mjs start|stop|serve')
 	process.exit(1)
 }
