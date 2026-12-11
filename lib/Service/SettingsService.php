@@ -62,21 +62,21 @@ class SettingsService {
 
 		try {
 			$baseFolder = $this->appData->getFolder($type);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			$baseFolder = $this->appData->newFolder($type);
 		}
 
 		if ($type === 'userconfig') {
 			try {
 				$baseFolder = $baseFolder->getFolder($userId);
-			} catch (NotFoundException $e) {
+			} catch (NotFoundException) {
 				$baseFolder = $baseFolder->newFolder($userId);
 			}
 		}
 
 		try {
 			$categoryFolder = $baseFolder->getFolder($category);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			$categoryFolder = $baseFolder->newFolder($category);
 		}
 
@@ -112,7 +112,7 @@ class SettingsService {
 	public function getCategoryFileList(string $type, string $category, string $token): array {
 		try {
 			$categoryFolder = $this->appData->getFolder($type . '/' . $category);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			return [];
 		}
 
@@ -165,7 +165,7 @@ class SettingsService {
 		try {
 			$this->templateManager->setUserId($userId);
 			return $this->templateManager->getUserTemplateDir()->getEtag();
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			return '';
 		}
 	}
@@ -240,7 +240,7 @@ class SettingsService {
 				}
 			}
 			return $categories;
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			return [];
 		}
 	}
@@ -256,7 +256,7 @@ class SettingsService {
 				return [];
 			}
 			return $folder->getDirectoryListing();
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			return [];
 		}
 	}
@@ -275,7 +275,7 @@ class SettingsService {
 		$rootFolder = $this->rootFolder;
 		try {
 			$folder = $rootFolder->get('appdata_' . $instanceId . '/richdocuments' . '/' . $type);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			$baseFolder = $this->appData->newFolder($type);
 			$folder = $rootFolder->get('appdata_' . $instanceId . '/richdocuments' . '/' . $type);
 		}
@@ -318,19 +318,19 @@ class SettingsService {
 	public function getSettingsFile(string $type, string $category, string $name): ISimpleFile {
 		try {
 			$baseFolder = $this->appData->getFolder($type);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			throw new NotFoundException("Type folder '{$type}' not found.");
 		}
 
 		try {
 			$categoryFolder = $baseFolder->getFolder($category);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			throw new NotFoundException("Category folder '{$category}' not found in type '{$type}'.");
 		}
 
 		try {
 			return $categoryFolder->getFile($name);
-		} catch (NotFoundException $e) {
+		} catch (NotFoundException) {
 			throw new NotFoundException("File '{$name}' not found in category '{$category}' for type '{$type}'.");
 		}
 	}
