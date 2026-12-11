@@ -205,7 +205,7 @@ class PermissionManager {
 			if ($this->config->getAppValue(AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_linkTags', 'no') === 'yes') {
 				$tags = $this->appConfig->getAppValueArray('watermark_linkTagsList');
 				$fileTags = current($this->systemTagObjectMapper->getTagIdsForObjects([$fileId], 'files')) ?: [];
-				$fileTags = array_map('strval', $fileTags);
+				$fileTags = array_map(strval(...), $fileTags);
 				foreach ($fileTags as $tagId) {
 					if (in_array($tagId, $tags, true)) {
 						return true;
@@ -248,7 +248,7 @@ class PermissionManager {
 		if ($this->config->getAppValue(AppConfig::WATERMARK_APP_NAMESPACE, 'watermark_allTags', 'no') === 'yes') {
 			$tags = $this->appConfig->getAppValueArray('watermark_allTagsList');
 			$fileTags = current($this->systemTagObjectMapper->getTagIdsForObjects([$fileId], 'files')) ?: [];
-			$fileTags = array_map('strval', $fileTags);
+			$fileTags = array_map(strval(...), $fileTags);
 			foreach ($fileTags as $tagId) {
 				if (in_array($tagId, $tags, true)) {
 					return true;
